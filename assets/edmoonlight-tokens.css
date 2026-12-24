@@ -1,0 +1,88 @@
+/* Optional, scoped reference tokens. Add data-edmoonlight to a preview root.
+   Only custom properties are declared. Maps to the December 2026 visual study. */
+[data-edmoonlight] {
+  --ed-ground: #0b0a09;
+  --ed-side: #0e0d0c;
+  --ed-surface: #12100e;
+  --ed-field: #151311;
+  --ed-field-focus: #181613;
+  --ed-title: #f2eee6;
+  --ed-text: #cfc9bd;
+  --ed-mute: #9a9386;
+  --ed-secondary: #6f695f;
+  --ed-ok: #b9d79a;
+  --ed-warn: #e6c37a;
+  --ed-error: #f0a494;
+  --ed-line: rgb(242 238 230 / 10%);
+  --ed-line-field: rgb(242 238 230 / 12%);
+  --ed-line-hover: rgb(242 238 230 / 22%);
+  --ed-line-focus: rgb(242 238 230 / 55%);
+  --ed-line-error: rgb(240 164 148 / 70%);
+  --ed-nav-current: rgb(242 238 230 / 7%);
+  --ed-soft: rgb(242 238 230 / 6%);
+  --ed-meter-track: rgb(242 238 230 / 8%);
+  --ed-font: Inter, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --ed-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+  --ed-body: 400 15.5px/1.55 var(--ed-font);
+  --ed-meta: 500 13.5px/1.55 var(--ed-font);
+  --ed-control: 500 14.5px/1.55 var(--ed-font);
+  --ed-page-heading: 600 clamp(30px,3.2vw,40px)/1.1 var(--ed-font);
+  --ed-heading-tracking: -.04em;
+  --ed-nav-width: 248px;
+  --ed-content-max: 1180px;
+  --ed-content-pad: 44px clamp(20px,4vw,56px) 80px;
+  --ed-grid-cols: 3;
+  --ed-grid-gap: 16px;
+  --ed-card-radius: 16px;
+  --ed-card-pad: 22px 24px;
+  --ed-form-pad: 26px;
+  --ed-phase-size: 180px;
+  --ed-phase-gap: 28px;
+  --ed-phase-readout: 44px;
+  --ed-button-height: 40px;
+  --ed-button-radius: 10px;
+  --ed-auth-width: 380px;
+  --ed-auth-input-height: 46px;
+  --ed-auth-input-radius: 11px;
+  --ed-auth-button-height: 48px;
+  --ed-auth-button-radius: 12px;
+  --ed-field-gap: 7px;
+  --ed-form-gap: 16px;
+  --ed-action-gap: 10px;
+  --ed-hero-size: clamp(52px,8.4vw,136px);
+  --ed-hero-leading: .98;
+  --ed-hero-tracking: -.05em;
+  --ed-hero-ease: cubic-bezier(.2,.7,.1,1);
+  --ed-entry-ease: cubic-bezier(.2,.8,.2,1);
+  --ed-response: 200ms;
+  --ed-card-time: 600ms;
+  --ed-card-rise: 10px;
+  --ed-stagger: 50ms;
+  --ed-meter-time: 1200ms;
+  --ed-hero-time: 1100ms;
+  --ed-hero-rise: 30px;
+}
+@media (max-width:1100px) {
+  [data-edmoonlight] { --ed-grid-cols: 2; }
+}
+@media (max-width:760px) {
+  [data-edmoonlight] {
+    --ed-grid-cols: 1;
+    --ed-nav-width: 0px;
+    --ed-content-pad: 28px 16px 64px;
+    --ed-phase-size: 120px;
+    --ed-phase-gap: 14px;
+    --ed-phase-readout: 36px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-edmoonlight] {
+    --ed-response: 0ms;
+    --ed-card-time: 0ms;
+    --ed-card-rise: 0px;
+    --ed-stagger: 0ms;
+    --ed-meter-time: 0ms;
+    --ed-hero-time: 0ms;
+    --ed-hero-rise: 0px;
+  }
+}

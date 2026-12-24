@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1248" height="1316" viewBox="0 0 1248 1316" role="img" aria-labelledby="title info">
+<title id="title">EdMoonlight 首页的六个构图关键帧</title>
+<desc id="info">按从左到右、从上到下排列。月亮从画面下方的巨大弧面，转为环形选项的光源指向标、双后端间的分界，再让位给代码，结尾回到满月。</desc>
+<style>
+text{font-family:Inter,Arial,"Noto Sans SC","Microsoft YaHei",sans-serif;fill:#f2eee6} .t{font-weight:600;letter-spacing:-.045em;text-anchor:middle} .dim{fill:#9a9386}.sub{font-size:16px;fill:#cfc9bd}.mini{font-size:11px;fill:#cfc9bd;text-anchor:middle}.cap{font-size:18px;font-weight:600}.n{font:15px Consolas,monospace;fill:#b7a789}.fine{stroke:#f2eee6;stroke-opacity:.34;fill:none;stroke-width:1} .star{fill:#f2eee6;fill-opacity:.32}
+</style>
+<defs>
+<pattern id="dust" width="173" height="109" patternUnits="userSpaceOnUse"><circle class="star" cx="25" cy="64" r=".68"/><circle class="star" cx="148" cy="83" r=".45"/><circle class="star" cx="66" cy="20" r=".7"/><circle class="star" cx="99" cy="55" r=".45"/></pattern>
+<radialGradient id="full" cx=".41" cy=".35" r=".65"><stop stop-color="#f0ece1"/><stop offset=".67" stop-color="#c9c2b3"/><stop offset="1" stop-color="#817b70"/></radialGradient>
+<linearGradient id="edge" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#e7e1d8"/><stop offset=".32" stop-color="#938d80"/><stop offset=".86" stop-color="#312f2b"/><stop offset="1" stop-color="#191715"/></linearGradient>
+<clipPath id="frame"><rect width="560" height="320" rx="9"/></clipPath>
+<g id="base"><rect width="560" height="320" fill="#0b0a09" rx="9"/><rect width="560" height="320" fill="url(#dust)" rx="9"/></g>
+<g id="bar"><rect x="65" y="6" width="430" height="24" rx="12" fill="#171613" stroke="#34312c"/><g fill="#cfc9bd"><rect x="82" y="16" width="43" height="4" rx="2"/><path d="M165 18h25m16 0h27m16 0h22m90 0h21m14 0h16" stroke="#978e80" stroke-width="3"/><rect x="445" y="11" width="35" height="14" rx="7" fill="none" stroke="#615c55"/></g></g>
+<g id="action"><rect x="-34" y="-11" width="68" height="22" rx="11" fill="#f2eee6"/><path d="M-18 0h36" stroke="#403e39" stroke-width="3"/></g>
+<g id="disc"><circle r="50" fill="url(#full)"/><g fill="#3d392f" opacity=".13"><circle cx="15" cy="16" r="8"/><circle cx="6" cy="9" r="2"/><circle cx="-22" cy="-7" r="6"/><circle cx="31" cy="-15" r="3"/><circle cx="-11" cy="-31" r="5"/><circle cx="1" cy="-22" r="2"/></g></g>
+<g id="half"><use xlink:href="#disc"/><path d="M0-50A50 50 0 0 1 0 50Z" fill="#151412" opacity=".97"/></g>
+</defs>
+<rect width="1248" height="1316" fill="#1d1c19"/>
+<text x="48" y="54" font-size="30" font-weight="600">EdMoonlight　/　同一轮月亮的六个角色</text>
+<text x="48" y="86" class="sub">宽屏构图示意，省略部分细节。按章节排列，画框宽度不代表滚动时长。</text>
+<g transform="translate(48 116)">
+<g clip-path="url(#frame)">
+<use xlink:href="#base"/>
+<g fill="#827e76"><rect x="38" y="15" width="49" height="5" rx="2"/><path d="M150 18h24m16 0h28m16 0h21m125 0h22m18 0h29m27 0h31" stroke="#9a9386" stroke-width="3"/></g>
+<text x="280" y="66" class="mini">NextGen · Minecraft 26.2 · Fabric</text>
+<text x="280" y="112" class="t" font-size="46">Play under</text>
+<text x="280" y="156" class="t dim" font-size="46">a different moon.</text>
+<path d="M176 178h208" class="fine" style="stroke-width:4"/>
+<use xlink:href="#action" x="241" y="207"/><rect x="284" y="196" width="76" height="22" rx="11" class="fine"/>
+<path d="M91 324Q280 156 469 324" fill="url(#edge)"/>
+</g><text x="2" y="353" class="n">01</text><text x="43" y="354" class="cap">地平线</text><text x="153" y="354" class="sub">只露弧面，让人想看全貌</text></g>
+<g transform="translate(640 116)">
+<use xlink:href="#base"/><use xlink:href="#bar"/>
+<text x="280" y="143" class="t" font-size="37">120+ modules.</text>
+<text x="280" y="182" class="t dim" font-size="37">One jar.</text>
+<path d="M155 210h250" class="fine" style="stroke-width:4"/>
+<text x="2" y="353" class="n">02</text><text x="43" y="354" class="cap">画外留白</text><text x="153" y="354" class="sub">主体下沉，用一句反差换气</text></g>
+<g transform="translate(48 510)">
+<use xlink:href="#base"/><use xlink:href="#bar"/>
+<g transform="translate(280 155)"><g transform="rotate(-167.143) scale(1.06)"><use xlink:href="#disc"/><path d="M0-50A50 50 0 0 1 0 50Q28 0 0-50Z" fill="#151412" opacity=".97"/></g>
+<circle class="fine" r="61"/><circle r="65" stroke="#958d7d" stroke-dasharray=".85 3.234" fill="none" stroke-width="4"/>
+<path d="M63 14L88 20" stroke="#eee6d7"/><circle cx="88" cy="20" r="2.2" fill="#eee6d7"/></g>
+<g class="mini"><text x="280" y="61">17+ Combat</text><text x="380" y="96">18+ Movement</text><rect x="369" y="164" width="84" height="23" rx="12" fill="#2a2823"/><text x="411" y="179" font-weight="700">11+ Player</text><text x="340" y="241">40+ Visuals</text><text x="220" y="241">15+ HUD</text><text x="153" y="179">20+ Utility</text><text x="180" y="96">JS Scripting</text></g>
+<text x="280" y="275" class="t" font-size="17">Player</text><path d="M220 292h120" class="fine" style="stroke-width:4"/>
+<text x="2" y="353" class="n">03</text><text x="43" y="354" class="cap">选择器</text><text x="153" y="354" class="sub">文字固定，亮面和指针指向选项</text></g>
+<g transform="translate(640 510)">
+<use xlink:href="#base"/><use xlink:href="#bar"/>
+<use xlink:href="#half" transform="translate(280 154) scale(1.34)"/>
+<text x="121" y="173" class="t" font-size="35">Vulkan</text><text x="439" y="173" class="t" font-size="35">OpenGL</text>
+<path d="M151 268h258m-232 12h206" class="fine" style="stroke-width:4"/>
+<text x="2" y="353" class="n">04</text><text x="43" y="354" class="cap">分界线</text><text x="153" y="354" class="sub">同一球体的明暗两面连接两种后端</text></g>
+<g transform="translate(48 904)">
+<use xlink:href="#base"/><use xlink:href="#bar"/>
+<use xlink:href="#disc" transform="translate(280 43) scale(.24)"/>
+<text x="280" y="78" class="mini">Scripting</text><text x="280" y="112" class="t" font-size="28">Write your own <tspan class="dim">modules.</tspan></text>
+<path d="M175 132h210m-195 10h180" class="fine" style="stroke-width:3"/>
+<use xlink:href="#action" x="280" y="169"/>
+<rect x="151" y="197" width="258" height="112" rx="8" fill="#151411" stroke="#312e2a"/>
+<g stroke-width="4"><path d="M170 213h80m-80 12h27m10 0h46m-72 28h44m22 0h45m-121 24h37m11 0h75m-98 12h41" stroke="#9ec5e8"/><path d="M170 242h68m-43 22h87m-38 25h71" stroke="#b9d79a"/><path d="M266 225h59m-20 28h40m-42 24h69" stroke="#e6b98a"/></g>
+<text x="2" y="353" class="n">05</text><text x="43" y="354" class="cap">页眉小景</text><text x="153" y="354" class="sub">主体退到上方，把中心让给证据</text></g>
+<g transform="translate(640 904)">
+<use xlink:href="#base"/><use xlink:href="#bar"/>
+<use xlink:href="#disc" transform="translate(280 96) scale(1.28)"/>
+<text x="280" y="202" class="t" font-size="36">Tonight, switch moons.</text>
+<path d="M179 222h202" class="fine" style="stroke-width:4"/>
+<use xlink:href="#action" x="280" y="250"/><path d="M230 274h100M0 292h560" class="fine"/>
+<text x="2" y="353" class="n">06</text><text x="43" y="354" class="cap">完成态</text><text x="153" y="354" class="sub">首屏的局部变成满月，再次邀请行动</text></g>
+</svg>

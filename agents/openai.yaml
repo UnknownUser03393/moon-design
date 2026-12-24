@@ -1,0 +1,4 @@
+interface:
+  display_name: "Moon Design"
+  short_description: "用 Moon Design 统一品牌首页、登录注册和控制台的视觉语言"
+  default_prompt: "用 $moon-design 设计这次需要的页面，让品牌主视觉配合当前任务，并兼顾桌面与手机布局。"

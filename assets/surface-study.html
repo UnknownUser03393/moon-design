@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>EdMoonlight 设计拆解 · 从入口到控制台</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0a09;--fg:#f2eee6;--txt:#cfc9bd;--mute:#aaa396;--ln:#f2eee61c;--side:#0e0d0c;--card:#12100e;--ok:#b9d79a;--gold:#e6c37a;--err:#f0a494}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.6 "Inter","Segoe UI","Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--fg);background:var(--bg)}
+[hidden]{display:none!important}
+main{max-width:1230px;padding:0 clamp(18px,4vw,58px) 34px;margin:auto}
+header,.identity,nav,.rail,.choices,.titlebar,.field-title,.line{display:flex;align-items:center}
+header{min-height:86px;gap:22px;justify-content:space-between;border-bottom:1px solid var(--ln)}
+.identity{gap:12px;font-weight:600;font-size:18px;letter-spacing:-.03em}
+.identity svg{width:26px;flex:none}
+.identity span{font-size:14px;color:var(--mute);font-weight:400;letter-spacing:0}
+nav,.choices{gap:5px;flex-wrap:wrap}
+button{border:1px solid transparent;border-radius:9px;padding:9px 16px;font:inherit;font-size:14px;line-height:1.45;cursor:pointer;color:var(--txt);background:transparent;transition:background .2s,color .2s,border-color .2s}
+button:hover{color:var(--fg);background:#f2eee610}
+button[aria-pressed=true]{color:var(--fg);background:#f2eee61c;border-color:var(--ln)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.titlebar{justify-content:space-between;gap:16px;margin:30px 0 20px;flex-wrap:wrap}
+h1{font-size:clamp(26px,3vw,38px);font-weight:600;line-height:1.25;letter-spacing:-.035em}
+small,.caption,.tag,footer{font-size:13px;color:var(--mute)}
+.caption{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{color:var(--txt);margin-top:9px;max-width:55em;text-wrap:pretty}
+.card,.frame{border:1px solid var(--ln);background:var(--card);border-radius:16px;min-width:0}
+.card{padding:22px 24px}
+.frame{overflow:hidden}
+.hero{display:grid;grid-template-columns:204px 1fr;align-items:center;gap:32px;padding:32px}
+.moon{width:100%;max-width:205px;aspect-ratio:1}
+canvas{width:100%;height:100%;display:block}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:30px;background:color-mix(in srgb,currentColor 9%,transparent);font-size:12px;font-weight:600}
+.tag:before{content:"";border-radius:100%;width:6px;height:6px;background:currentColor}
+.line{gap:14px}
+.big{font-size:clamp(36px,4vw,48px);line-height:1.15;font-weight:600;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:11px 0 5px}
+.track{margin-top:20px;border-radius:3px;overflow:hidden;height:4px;background:#f2eee61a;max-width:520px}
+.track i{transition:transform 1.2s cubic-bezier(.2,.8,.2,1);display:block;width:100%;height:100%;transform-origin:left;background:var(--fg);transform:scaleX(.6)}
+#condition{color:var(--txt)}
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.deck b{display:block;font-size:26px;line-height:1.3;font-weight:600;margin:6px 0;font-variant-numeric:tabular-nums}
+.deck p{color:var(--txt);font-size:14px}
+.lab{display:grid;grid-template-columns:minmax(240px,1fr) auto;align-items:center;gap:30px;padding:24px 0 10px}
+.rail{gap:14px;font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;min-width:0;accent-color:var(--fg);cursor:pointer;min-height:36px}
+.choices button{border-color:var(--ln);padding:9px 14px}
+.choices button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.frame{display:grid;grid-template-columns:1.15fr minmax(405px,1fr);background:var(--side)}
+.art{position:relative;overflow:hidden;min-height:480px;background:radial-gradient(ellipse at 30% 10%,#181610,var(--bg) 74%);border-right:1px solid var(--ln)}
+.art .moon{position:absolute;left:56%;top:43%;width:min(34%,310px);max-width:none;transform:translate(-50%,-50%)}
+.art>small,.quote{position:absolute;left:8%}
+.art>small{top:8%;font-size:14px}
+.quote{bottom:8%;font-weight:600;letter-spacing:-.045em;font-size:clamp(30px,3.3vw,46px);line-height:1.12}
+.quote span{color:#9a9386}
+.mock{width:100%;max-width:460px;padding:40px;margin:auto}
+.mock h2{font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1.1}
+#mockStates{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+#mockStates button{padding:7px 12px}
+.mock .lightbar{transition:background .2s,color .2s}
+.mock .fake{transition:background .2s,border-color .2s}
+.mock[data-show="focus"] #emailBox{border-color:#f2eee68c;background:#181613}
+.mock[data-show="error"] #emailBox{border-color:#f0a494b3}
+.mock[data-show="locked"] .lightbar{background:#241f1c;color:#6f675c}
+.mock[data-show="locked"] #provider{background:#211e1b}
+.mock[data-show="busy"] #submitBox{color:transparent;position:relative;opacity:.7}
+.mock[data-show="busy"] #submitBox::after{content:"";position:absolute;top:50%;left:50%;margin:-9px 0 0 -9px;width:14px;height:14px;border:2px solid #0b0a0940;border-top-color:var(--bg);border-radius:50%;animation:wheel .7s linear infinite}
+@keyframes wheel{to{transform:rotate(360deg)}}
+#exampleAlert{margin:22px 0;padding:12px 14px;font-size:14.5px;line-height:1.45;border-radius:10px;color:var(--err);background:#f0a49414;border:1px solid #f0a4944d}
+#exampleAlert.ok{color:var(--ok);background:#b9d79a14;border-color:#b9d79a4d}
+#explainState{margin:0 0 14px;color:var(--txt);font-size:14px}
+.mock .sub{font-size:14px;margin:6px 0 23px}
+.mocklabel{font-size:14px;font-weight:500;line-height:1.55;color:var(--txt);margin:16px 0 7px}
+.fake,.sample,.divider,.lightbar{display:flex;align-items:center}
+.fake,.lightbar,.sample{height:46px;border-radius:11px;padding:0 14px;border:1px solid var(--ln);background:#151311}
+.fake:before,.sample:before{content:"";height:5px;width:36%;background:#f2eee628;border-radius:4px}
+.fake.password:before{background:radial-gradient(circle at 4px 3px,#f2eee67a 2px,transparent 2.5px) 0 0/11px 6px;height:6px;width:88px}
+.lightbar{border:0;justify-content:center;color:#17130e;font-weight:600;background:var(--fg);height:48px;border-radius:12px;font-size:14px}
+.lightbar:last-child{margin-top:23px}
+.divider{gap:12px;font-size:13px;color:var(--mute);margin:15px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--ln)}
+.sample{width:min(220px,100%);height:76px;justify-content:center;background:repeating-linear-gradient(160deg,#161412,#161412 12px,#211f1c 13px);color:var(--mute);font-size:13px}
+.sample:before{display:none}
+.chat{background:#090808;border:1px solid var(--ln);padding:16px;margin:32px 0 12px;border-radius:10px;font:16px/1.7 "Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+.chat em{font-style:normal;color:#55ffff}
+.chat b{font-weight:600}
+.swatch:before{content:"";display:inline-block;height:14px;width:14px;vertical-align:-2px;border-radius:100%;background:var(--ink);box-shadow:inset 0 0 0 1px #0004;margin-right:7px}
+#names,#palette{margin:10px 0 18px;gap:8px}
+#titles .card+.card{margin-top:16px}
+footer{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-top:1px solid var(--ln);padding:18px 0;margin-top:24px}
+footer span:last-child{max-width:46em;text-align:right}
+@media(prefers-reduced-motion:no-preference){
+  .scene:not([hidden]) .card,.scene:not([hidden]) .frame{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  .deck>.card:nth-child(1){animation-delay:.05s}.deck>.card:nth-child(2){animation-delay:.1s}.deck>.card:nth-child(3){animation-delay:.15s}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+}
+@media(max-width:900px){
+  .frame{grid-template-columns:1fr}.art{min-height:0;height:30svh;border-right:0;border-bottom:1px solid var(--ln)}
+  .art .moon{height:125%;width:auto;left:50%;top:127.5%}.art .quote,.art>small{display:none}
+  .mock{padding:26px 22px;max-width:424px}.hero{padding:24px;gap:18px;grid-template-columns:156px 1fr}
+  .lab{grid-template-columns:1fr;gap:14px}.caption{display:none}
+}
+@media(max-width:760px){
+  header{align-items:stretch;flex-direction:column;gap:14px;padding:18px 0 14px}
+  nav{flex-wrap:nowrap}nav button{padding:9px 3px;flex:1}
+  .titlebar{margin:22px 0 16px;gap:0}
+  .hero{grid-template-columns:1fr;gap:10px}.moon{max-width:120px}
+  .deck{grid-template-columns:1fr;gap:12px}
+  .card{padding:18px}.deck b{font-size:22px}
+  .lab{padding-top:14px}.choices{gap:5px}.choices button{padding:9px 10px;font-size:13px}
+  .rail{gap:10px}.mock h2{font-size:clamp(25px,8.6vw,34px)}footer{display:block}footer span{display:block}footer span:last-child{text-align:left;margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<main>
+<header>
+<div class="identity"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#9a9386"/><path d="M15 2a13 13 0 0 1 0 26Q4 15 15 2Z" fill="#f2eee6"/></svg>EdMoonlight <span>设计拆解</span></div>
+<nav aria-label="切换设计图解"><button data-page="login" aria-pressed="false">登录</button><button data-page="signup" aria-pressed="false">注册</button><button data-page="overview" aria-pressed="true">概览</button><button data-page="titles" aria-pressed="false">称号</button></nav>
+</header>
+<div class="titlebar"><div><h1 id="title">用月相读出剩余时间</h1><p class="sub" id="why">拖动下方的时间轴。月相与进度条共享一个比例，文字保留准确的天数。</p></div><span class="caption" id="index">03 / 04</span></div>
+<section id="overview" class="scene" aria-label="订阅状态示意">
+  <div class="card hero">
+    <div class="moon" id="dashboardMoon"><canvas width="384" height="384" aria-hidden="true"></canvas></div>
+    <div><div class="line"><small>订阅周期</small><span class="tag" id="tag">有效</span></div>
+    <div class="big" id="days" aria-live="polite">还剩 18 天</div>
+    <p id="condition">示例周期共 30 天</p><div class="track" aria-hidden="true"><i id="bar"></i></div></div>
+  </div>
+  <div class="lab"><label class="rail">剩余天数 <span>0</span><input type="range" aria-label="剩余天数" id="time" min="0" max="30" value="18"><span>30</span></label>
+    <div class="choices" aria-label="示例状态" role="group">
+      <button data-days="none">无订阅</button><button data-days="0">已到期</button><button data-days="2">临期</button><button data-days="15">一半</button><button data-days="life">长期</button>
+    </div>
+  </div>
+  <div class="deck">
+    <div class="card"><small>时间比例</small><b id="ratio">60%</b><p>直接决定细进度条的目标长度。</p></div>
+    <div class="card"><small>目标光照控制量</small><b id="illum">0.612</b><p>零值也保留一丝亮边，让轮廓仍然可辨。</p></div>
+    <div class="card"><small>状态文案</small><b id="message">有效</b><p>试着切换无订阅与已到期，观察同一个零点的两种含义。</p></div>
+  </div>
+</section>
+<section id="auth" class="scene" aria-label="入口页布局示意" hidden>
+  <div id="mockStates" class="choices" role="group" aria-label="表单样式切换"><button data-show="rest">常态</button><button data-show="focus">聚焦</button><button data-show="error">错误</button><button data-show="locked">锁定</button><button data-show="busy">等待</button><button data-show="ok">成功提示</button></div>
+  <p id="explainState" role="status"></p>
+  <div class="frame"><div class="art"><small>品牌区</small><div class="moon" id="authMoon"></div><div class="quote">同一轮月亮<br><span>在侧面陪伴。</span></div></div>
+    <div class="mock">
+      <h2 id="formTitle">欢迎回来</h2>
+      <p class="sub">静态线框示意，输入区不可填写。</p>
+      <p hidden id="exampleAlert"></p>
+      <div class="lightbar" id="provider">第三方入口</div><div class="divider">或</div>
+      <div id="more" hidden><div class="sample">验证区域</div><div class="mocklabel">验证码</div><div class="fake"></div><div class="mocklabel">用户名</div><div class="fake"></div></div>
+      <div class="mocklabel">邮箱</div><div class="fake" id="emailBox"></div><div class="mocklabel">密码</div><div class="fake password"></div><div class="lightbar" id="submitBox">主操作</div>
+    </div>
+  </div>
+</section>
+<section id="titles" class="scene" aria-label="称号编辑预览示意" hidden>
+  <article class="card"><small>聊天中的效果</small><p class="chat" aria-live="polite"><em>[IRC]</em> <b id="nick">[朝露]</b> You <span>·</span> 下次见！</p><small>预览使用等宽字和聊天配色，外部控件沿用暖灰色。</small></article>
+  <article class="card"><small>样例称号</small><div class="choices" id="names" role="group" aria-label="称号示例"><button aria-pressed="true">朝露</button><button aria-pressed="false">山岚</button><button aria-pressed="false">夜航</button></div>
+  <small>颜色</small><div class="choices" id="palette" role="group" aria-label="称号颜色"></div><p class="sub">这里只更新本地样例。金色留给默认账户前缀，自定义颜色不含金色。</p></article>
+</section>
+<footer><span>离线交互图解　/　虚构数据</span><span id="lesson">重绘并简化了原站的月球材质。控制量描述光源方向，不能当作亮像素占比。</span></footer>
+<noscript>启用 JavaScript 可以查看其他图解和月相变化。</noscript>
+</main>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const canvas=document.querySelector('canvas'),context=canvas.getContext('2d')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const clamp=x=>Math.max(0,Math.min(x,1))
+const size=canvas.width
+let seed=430129
+function dice(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function cloud(freq){
+  const a=Float32Array.from({length:(freq+2)**2},()=>dice()-.5)
+  return (x,y)=>{
+    x=x/size*freq;y=y/size*freq
+    const i=Math.floor(x),j=Math.floor(y),k=j*(freq+2)+i
+    const f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g)
+    const l=k+freq+2
+    return (1-v)*(a[k]*(1-u)+a[k+1]*u)+v*(a[l]*(1-u)+a[l+1]*u)
+  }
+}
+// Bake irregular height and albedo once. Only light direction changes while scrubbing.
+function surface(){
+  const n=size*size, height=new Float32Array(n),map=new Float32Array(n*8)
+  const noise=[3,7,17,38,96,180].map(cloud)
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const i=y*size+x
+    const [a,b,c,d,e,f]=noise.map(fn=>fn(x,y))
+    height[i]=1.5*c+.51*d+.15*e+.06*f+.045*dice()
+    map[i*8+4]=.815+.119*Math.tanh(4*(a+b*.67+c*.35))+.07*d+.105*e+.05*(dice()-.5)
+  }
+  for(let j=0;j<510;j++){
+    const cx=dice()*size,cy=dice()*size,r=1.15+16*Math.pow(dice(),14)
+    const stretch=1+dice()*.25
+    for(let y=Math.max(0,Math.floor(cy-r*1.6));y<Math.min(size,cy+r*1.6);y++)
+      for(let x=Math.max(0,Math.floor(cx-r*1.6));x<Math.min(size,cx+r*1.6);x++){
+        const d=Math.hypot((x-cx)*stretch,y-cy)/r
+        if(d<1.5){
+          const depression=-.30*clamp(1-d*d)
+          const rim=.065*Math.exp(-(((d-1.01)/.19)**2))
+          height[y*size+x]+=r*(depression+rim)
+        }
+      }
+  }
+  for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++){
+    const p=y*size+x,k=p*8
+    const u=(x+.5-size/2)/(size*.468),v=(size/2-y-.5)/(size*.468)
+    const r2=u*u+v*v
+    if(r2>=1)continue
+    const z=Math.sqrt(1-r2),dx=(height[p-1]-height[p+1])*.46,dy=(height[p+size]-height[p-size])*.46
+    const nx=u+z*dx,ny=v+z*dy,nz=z-u*dx-v*dy
+    const inv=1/Math.hypot(nx,ny,nz)
+    map[k]=nx*inv;map[k+1]=ny*inv;map[k+2]=nz*inv
+    map[k+3]=z
+    map[k+5]=clamp((1-r2)*size*.25)
+    map[k+6]=u;map[k+7]=v
+  }
+  return map
+}
+const data=surface(),image=context.createImageData(size,size)
+function paint(f,side){
+  const z=2*f-1,h=Math.sqrt(Math.max(0,1-z*z))
+  const sx=side ? -.866*h : h,sy=side ? .5*h : .15
+  const inv=1/Math.hypot(sx,sy,z),rgb=image.data
+  for(let i=0,k=0;i<rgb.length;i+=4,k+=8){
+    const alpha=data[k+5]
+    if(!alpha)continue
+    const nz=data[k+3]
+    const dot=(data[k]*sx+data[k+1]*sy+data[k+2]*z)*inv
+    const horizon=(data[k+6]*sx+data[k+7]*sy+nz*z)*inv
+    const falloff=clamp((horizon+.03)/.20)
+    const light=Math.max(0,dot)*falloff*falloff*(3-2*falloff)
+    const grey=clamp((.096+.96*Math.sqrt(light))*data[k+4]+(.035+.12*falloff)*(1-nz)**4)
+    rgb[i]=grey*252;rgb[i+1]=grey*246;rgb[i+2]=grey*234;rgb[i+3]=255*alpha
+  }
+  context.putImageData(image,0,0)
+}
+let mode='overview',sample='18',value=0,target=0,frame=0,t0=0
+function animate(now){
+  frame=0
+  const dt=t0?Math.min(.05,(now-t0)/1000):0
+  t0=now
+  value+=(target-value)*(1-Math.exp(-2.5*dt))
+  if(Math.abs(value-target)<.001||reduced.matches)value=target
+  paint(.03+.97*value,false)
+  if(value!==target)frame=requestAnimationFrame(animate)
+  else t0=0
+}
+function choose(s,instant=false){
+  sample=s
+  const life=s==='life',none=s==='none',days=life?30:none?0:Number(s)
+  const label=life?'长期有效':none?'无订阅':!days?'已到期':days<3?'即将到期':'有效'
+  target=days/30
+  el('bar').style.transform='scaleX('+target+')'
+  el('tag').textContent=el('message').textContent=label
+  el('tag').style.color=none?'var(--mute)':days===0?'var(--err)':days<3?'var(--gold)':'var(--ok)'
+  el('days').textContent=life||none||!days?label:'还剩 '+days+' 天'
+  el('condition').textContent=life?'没有到期日':none?'未开始任何周期':!days?'上一周期已经结束':'示例周期共 30 天'
+  el('ratio').textContent=Number((target*100).toFixed(1))+'%'
+  el('illum').textContent=(.03+.97*target).toFixed(3)
+  el('time').value=days
+  el('time').setAttribute('aria-valuetext',life||none?label:days+' 天')
+  document.querySelectorAll('[data-days]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.days===s)))
+  if(instant||reduced.matches)value=target
+  if(!frame)animate(performance.now())
+}
+el('time').addEventListener('input',e=>choose(e.target.value))
+document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>choose(b.dataset.days))
+const scenes={
+  login:['让表单安静下来','品牌场景和操作区各占一边。试着缩窄窗口，看月球从完整圆面变成横幅里的弧线。','桌面栏宽比约 1.15∶1。右侧表单最宽 380px，输入框高 46px。','01'],
+  signup:['表单变长，构图跟着变','增加字段，保持输入列宽与操作顺序。左侧画框随内容增高，月球依然有地方停留。','900px 及以下，品牌场景缩成 30svh 横幅，把阅读空间还给表单。','02'],
+  overview:[el('title').textContent,el('why').textContent,el('lesson').textContent,'03'],
+  titles:['先看结果，再改选项','选择称号和颜色，观察聊天样例。角色由产品里的实际内容接替，月亮在这一页退场。','只在预览里用游戏文字配色，页面其他区域仍以明度区分层级。','04']
+}
+const explainState={
+ rest:'右栏不另加大卡片。常态的输入框用低对比线标明边界。',
+ focus:'看邮箱框。边线从 12% 暖白变成 55%，底色只稍微提亮，其他字段保持原位。',
+ error:'全局说明交代原因，字段边线定位错误。多出的文字随正常文档流排开。',
+ locked:'第三方入口和主操作同时变暗。此状态表示前置步骤未完成。',
+ busy:'主操作保留原尺寸，中央等待环替代文字。开启减少动态效果后不旋转。',
+ ok:'反馈沿用同一个位置与尺寸，底色、边线、文字同时换成绿系。'
+}
+function mockState(state){
+ document.querySelector('.mock').dataset.show=state
+ document.querySelectorAll('#mockStates button').forEach(b=>{
+   b.hidden=b.dataset.show==='locked'&&mode!=='signup'
+   b.setAttribute('aria-pressed',String(b.dataset.show===state))
+ })
+ el('explainState').textContent=explainState[state]
+ const alert=el('exampleAlert')
+ alert.hidden=!['ok','error'].includes(state)
+ alert.classList.toggle('ok',state==='ok')
+ alert.textContent=state==='ok'?'成功提示样例。此页面没有发送请求。':'示例错误。请检查邮箱地址格式。'
+}
+document.querySelectorAll('#mockStates button').forEach(b=>b.onclick=()=>mockState(b.dataset.show))
+function show(key){
+  mode=key
+  cancelAnimationFrame(frame);frame=t0=0
+  const auth=key==='login'||key==='signup'
+  el('auth').hidden=!auth
+  el('overview').hidden=key!=='overview'
+  el('titles').hidden=key!=='titles'
+  const [title,why,lesson,index]=scenes[key]
+  el('title').textContent=title;el('why').textContent=why;el('lesson').textContent=lesson;el('index').textContent=index+' / 04'
+  document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===key)))
+  if(auth){
+    mockState(key==='signup'?'locked':'rest')
+    el('authMoon').append(canvas)
+    el('more').hidden=key!=='signup'
+    el('formTitle').textContent=key==='signup'?'创建账户':'欢迎回来'
+    paint(.70,true)
+  }else if(key==='overview'){
+    el('dashboardMoon').append(canvas)
+    choose(sample,true)
+  }
+}
+for(const button of document.querySelectorAll('[data-page]'))button.onclick=()=>show(button.dataset.page)
+const colors=[['白色','#ffffff'],['灰色','#aaaaaa'],['黄色','#ffff55'],['红色','#ff5555'],['深红','#aa0000'],['嫩绿','#55ff55'],['深绿','#00aa00'],['水蓝','#55ffff'],['深水蓝','#00aaaa'],['蓝色','#5555ff'],['粉色','#ff55ff'],['紫色','#aa00aa']]
+for(const [name,ink] of colors){
+  const b=document.createElement('button')
+  b.textContent=name;b.className='swatch';b.style.setProperty('--ink',ink)
+  el('palette').append(b)
+}
+for(const key of ['names','palette']){
+  const list=[...el(key).querySelectorAll('button')]
+  list.forEach(b=>b.onclick=()=>{
+    list.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
+    if(key==='names')el('nick').textContent='['+b.textContent+']'
+    else el('nick').style.color=b.style.getPropertyValue('--ink')
+  })
+  list[key==='names'?0:10].click()
+}
+show('overview')
+</script>
+</body>
+</html>

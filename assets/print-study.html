@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三版 · 晴岚 — 套色版画练习</title>
+<style>
+:root{color-scheme:dark;--bg:#10110f;--light:#f6efde;--soft:#b7b4a9;--hair:#f6efde35;--H:100vh;--H:100svh;--ratio:1200/744}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--light);scroll-padding-top:76px}
+body{font:16px/1.65 "Noto Sans SC","Microsoft YaHei",sans-serif;text-align:center;overflow-wrap:anywhere}
+a,button{font:inherit;color:inherit;background:none;text-decoration:none;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #f4b277;outline-offset:5px}
+[hidden]{display:none!important}
+header{position:fixed;inset:0 0 auto;z-index:5;padding:12px max(12px,4vw);pointer-events:none;background:linear-gradient(var(--bg),transparent)}
+nav{pointer-events:auto;margin:auto;height:54px;display:flex;align-items:center;gap:clamp(17px,3vw,42px);font-size:14px;font-weight:500;padding:0 23px;width:min(1180px,100%);border:1px solid transparent;border-radius:40px}
+nav a:hover{color:#ffbf89}
+header.small nav{width:min(920px,100%);border-color:#ffffff22;background:#191a17ec;backdrop-filter:blur(14px)}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:750;font-size:19px;letter-spacing:.09em}
+.logo i{position:relative;display:inline-block;width:8px;height:24px;background:#d95634;box-shadow:9px 0 #6396a6,18px 0 var(--light);transform:skew(-21deg);margin:0 20px 0 3px}
+.hero,.finish,.pin{display:flex;align-items:center;flex-direction:column;position:relative}
+.hero{padding:clamp(104px,15vh,165px) 16px 0;min-height:var(--H)}
+.kicker{font-size:14px;font-weight:500;color:var(--soft);letter-spacing:.14em}
+h1{font-size:clamp(50px,min(7.5vw,11.4vh),122px);line-height:1.09;letter-spacing:-.05em;margin:.18em 0 .22em;font-weight:680}
+h1 span{display:block;color:#a19f94}
+.hero p:not(.kicker),.finish p,.explain{color:#d3cfc1;font-size:clamp(15px,1.25vw,19px)}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:16px;padding:12px 25px;border:1px solid var(--light);background:var(--light);color:#161713;border-radius:44px;font-weight:600;min-height:48px}
+.action:hover{background:#fffbef}
+.actions{margin-top:clamp(18px,3vh,38px);display:flex;align-items:center;gap:12px}
+.secondary{background:var(--bg);color:var(--light);border:1px solid var(--hair)}
+.secondary:hover{color:var(--light);background:#262721}
+.heroMark{width:100%;height:1px;flex:none;margin-top:clamp(32px,6vh,80px)}
+.pin{padding:84px 16px 24px;gap:clamp(15px,2.9vh,34px);justify-content:center}
+.slot{aspect-ratio:var(--ratio);width:min(84vw,90vh,1120px)}
+.live{scroll-padding-top:0}
+.live #layers{height:calc(var(--H) + 132vh)}
+.live #start,.live #proof{height:var(--H)}
+/* Sections supply native scroll distance. All moving elements use a single viewport space. */
+.live .hero,.live .pin,.live .finish{position:fixed;inset:0 0 auto;height:var(--H);pointer-events:none}
+.live .hero,.live .pin{z-index:2}
+.live :is(.hero,.pin,.finish) :is(button,a){pointer-events:auto}
+.live .finish>:not(#paper,.slot){position:relative;z-index:2}
+.live .pin .controls,.live .pin .explain,.live .finish>:not(#paper,.slot),.live .hero{will-change:transform,opacity}
+.controls{--space:4px;--pad:5px;display:grid;grid-template-columns:repeat(3,1fr);position:relative;border:1px solid var(--hair);border-radius:40px;padding:var(--pad);gap:var(--space)}
+.controls::before{content:"";position:absolute;inset:var(--pad) auto var(--pad) var(--pad);width:calc((100% - 2 * var(--pad) - 2 * var(--space))/3);border-radius:30px;background:var(--light);transform:translateX(calc(var(--item,0) * (100% + var(--space))));transition:transform .29s cubic-bezier(.24,.75,.22,1);pointer-events:none}
+.controls button{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:6px clamp(14px,2.2vw,32px);border:0;border-radius:30px;background:transparent;color:var(--soft);font-size:16px;font-weight:550}
+.controls button:hover:not([aria-pressed=true]){background:#ffffff0a}
+.controls button[aria-pressed=true]{color:var(--bg)}
+.controls i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+.explain{display:grid;align-content:start;max-width:32em;min-height:3.3em;text-wrap:balance}
+.explain span{grid-area:1/1;opacity:0;transform:translateY(-5px);transition:opacity .1s ease-out,transform .16s ease-out}
+.explain span[aria-hidden="false"]{opacity:1;transform:none;transition:opacity .24s ease-out .065s,transform .32s cubic-bezier(.2,.75,.2,1) .04s}
+.explain span[aria-hidden="false"]~span{transform:translateY(7px)}
+.finish{min-height:var(--H);justify-content:center;gap:clamp(13px,2.2vh,28px);padding:86px 16px 32px}
+.finish .slot{width:min(84vw,74vh,980px);margin-bottom:1.4vh}
+h2{font-size:clamp(32px,min(5.2vw,7vh),84px);line-height:1.18;letter-spacing:-.035em;font-weight:650}
+.finish .actions{margin-top:5px}
+#paper{aspect-ratio:var(--ratio);width:min(86vw,880px);position:relative;pointer-events:none;box-shadow:0 20px 65px -18px #000a;overflow:hidden}
+#paper canvas{width:100%;height:100%;position:absolute;inset:0}
+.live #paper{position:fixed;left:0;top:0;width:1200px;z-index:1;will-change:transform;transform-origin:0 0}
+.live #paper canvas:nth-child(2),.live #paper canvas:nth-child(3){will-change:transform,opacity}
+.notes canvas{display:block;width:100%;height:auto;margin:12px 0 22px}
+.controls i{box-shadow:0 0 0 1px #9998}
+.live .controls:has(:focus-visible){outline:1px solid var(--hair)}
+.static .slot,.static .heroMark{display:none}
+.static .hero,.static .finish{min-height:0;padding-bottom:48px}
+.static .pin{padding-top:36px}
+.notes{width:min(96%,34em);text-align:center;text-wrap:balance;list-style:none;padding:0;line-height:1.9;color:#d3cfc1}
+.notes li+li{margin-top:14px}
+dialog{background:#1a1b18;border:1px solid var(--hair);border-radius:16px;margin:auto;color:var(--light);padding:16px;max-width:96vw;max-height:94svh}
+dialog::backdrop{background:#090a08dd}
+dialog img{display:block;max-width:min(86vw,calc(96vw - 40px));max-height:65svh;margin:0 auto 16px}
+dialog p{font-size:14px;color:var(--soft);text-wrap:balance}
+dialog .actions{justify-content:center;flex-wrap:wrap;margin-top:16px}
+@media(max-width:680px){
+  header{padding:8px 10px}nav{height:48px;padding:0 14px;font-size:13px;gap:18px}
+  .logo{font-size:17px}
+  .logo i{height:20px;width:6px;box-shadow:7px 0 #6396a6,14px 0 var(--light);margin-right:15px}
+  .hero{padding-top:17vh}
+  h1{font-size:clamp(46px,min(15vw,9.5vh),76px);margin:.34em 0 .4em}
+  .hero p:not(.kicker){max-width:21em;text-wrap:balance}
+  .actions{gap:8px}.action{font-size:15px;gap:10px;padding:10px 20px}
+  .slot,.finish .slot{width:91vw}
+  .controls{--pad:4px;--space:0px}
+  .controls button{padding:6px 13px;font-size:15px;gap:8px}
+  .explain{max-width:20em}
+  .finish{gap:24px}
+}
+@media(max-height:760px) and (min-width:681px){.hero{padding-top:max(86px,13vh)}.pin{gap:14px}.slot{width:min(78vw,78vh)}.finish .slot{width:min(76vw,64vh)}}
+@media(max-height:640px){
+  .pin,.finish{gap:12px;padding:76px 16px 12px}
+  .hero{padding-top:80px}
+  .slot,.finish .slot{width:min(88vw,70vh)}
+  .finish .slot{margin-bottom:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  nav{transition:width .36s cubic-bezier(.2,.75,.2,1),background .24s,border-color .24s}
+  button,a{transition:color .18s,background .18s}
+}
+</style>
+</head>
+<body class="static">
+<header><nav aria-label="页内导航">
+  <a class="logo" href="#start"><i aria-hidden="true"></i>三版</a>
+  <a href="#layers">分色演示</a><a href="#proof">看成品 ↘</a>
+</nav></header>
+<main>
+  <section id="start"><div class="hero">
+    <p class="kicker">套色版画练习　/　晴岚</p>
+    <h1>三次落墨<span>一幅山水</span></h1>
+    <p>从朱砂到松烟，看看一幅版画怎样逐层印成。</p>
+    <div class="actions"><a class="action" href="#layers">逐版看 <span aria-hidden="true">↓</span></a><a class="action secondary" href="#proof">直接看成品</a></div>
+    <div class="heroMark"></div>
+  </div></section>
+  <section id="layers" aria-label="分色演示">
+    <div class="pin">
+      <div class="slot"></div>
+      <div class="controls" role="group" aria-label="选择印到哪一版" hidden>
+        <button type="button" style="--ink:#d45332"><i></i>朱砂</button>
+        <button type="button" style="--ink:#47788b"><i></i>花青</button>
+        <button type="button" style="--ink:#18302b"><i></i>松烟</button>
+      </div>
+      <p class="explain" role="status" aria-atomic="true" hidden></p>
+      <ol class="notes">
+        <li>第一版用朱砂铺满天空，留出纸白做太阳。</li>
+        <li>第二版用花青印出山脊，雪线下的刀痕顺坡而下。</li>
+        <li>第三版落下松烟，近岸的松林和一叶小舟浮了出来。</li>
+      </ol>
+    </div>
+  </section>
+  <section id="proof"><div class="finish">
+    <div class="slot"></div>
+    <figure id="paper" role="img" aria-label="套印版画《晴岚》，朱红天空下的雪山、松林和小舟" hidden></figure>
+    <h2>晴岚，印好了。</h2>
+    <p>朱砂、花青、松烟，三版合成。</p>
+    <div class="actions"><button id="view" type="button" class="action" aria-haspopup="dialog" hidden>查看原图 <span aria-hidden="true">↗</span></button><a class="action secondary" href="#start">再看一次</a></div>
+    <noscript>开启 JavaScript 可查看版画和分色效果。</noscript>
+  </div></section>
+</main>
+<dialog aria-label="保存《晴岚》">
+  <img alt="《晴岚》完整套印原图" id="print">
+  <p>2400 × 1488 像素，也可长按或右键保存图片。</p>
+  <form method="dialog" class="actions"><a id="save" download="晴岚.png" class="action">下载 PNG</a><button class="action secondary">关闭</button></form>
+</dialog>
+<script>
+'use strict'
+// Original, seeded printmaking study. The four canvases are drawn once.
+const $ = selector => document.querySelector(selector)
+const paper=$('#paper'), W=1200, H=744, ratio=2
+const stock='#f2e3c2', vermilion='#d65330', blue='#31637a', black='#122c2b'
+let seed=9327
+function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const between=(a,b)=>a+random()*(b-a)
+function sheet(){
+  const c=document.createElement('canvas')
+  c.width=W*ratio;c.height=H*ratio
+  const g=c.getContext('2d')
+  g.scale(ratio,ratio)
+  paper.append(c)
+  return g
+}
+function poly(g,color,points){
+  g.beginPath()
+  for(const [x,y] of points)g.lineTo(x,y)
+  g.closePath();g.fillStyle=color;g.fill()
+}
+function line(g,color,width,points){
+  g.beginPath();g.strokeStyle=color;g.lineWidth=width
+  for (const [x,y] of points)g.lineTo(x,y)
+  g.stroke()
+}
+function circle(g,color,x,y,r){
+  g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill()
+}
+function rough(points,h){
+  let a=[points[0]]
+  function divide(p,q,v){
+    if(Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))<4){a.push(q);return}
+    const m=[(p[0]+q[0])/2,(p[1]+q[1])/2+between(-v,v)]
+    divide(p,m,v*.54);divide(m,q,v*.54)
+  }
+  for(let i=1;i<points.length;i++)divide(points[i-1],points[i],h)
+  return a
+}
+function clip(g){g.save();g.beginPath();g.rect(42,40,1116,650);g.clip()}
+function fleck(g,color,x,y,w,h){poly(g,color,[[x,y],[x+w*.22,y-h],[x+w,y],[x+w*.68,y+h]])}
+function draw(){
+  const red=sheet(),indigo=sheet(),ink=sheet(),grain=sheet()
+  red.fillStyle=stock;red.fillRect(0,0,W,H)
+  // The same broken ridgeline survives every change in scale.
+  const ridge=rough([[0,373],[136,328],[210,333],[376,273],[468,226],[529,175],[570,154],[600,128],[623,130],[645,120],[678,151],[734,178],[788,240],[930,310],[1040,326],[1200,388]],9)
+  clip(red)
+  poly(red,vermilion,[[0,0],[1200,0],...ridge.slice().reverse()])
+  circle(red,stock,342,184,94)
+  for(let i=0;i<95;i++){
+    const x=between(-200,1200),y=between(90,329)
+    fleck(red,stock,x,y,between(20,245),between(.18,.95))
+  }
+  for(const [x,y,w] of [[50,144,162],[770,130,256],[875,105,102],[878,252,185],[83,245,237]]){
+    for(let i=0;i<14;i++)fleck(red,stock,x+between(-48,32),y+between(0,10),between(w*.42,w),between(.3,1.6))
+  }
+  red.restore()
+  clip(indigo)
+  const mountain=[...ridge,[1200,481],[0,481]]
+  poly(indigo,blue,mountain)
+  indigo.save();indigo.clip()
+  // Snow is cut out of the mountain. Gouges repeat the angle of each slope.
+  const snow=rough([[35,378],[286,332],[415,274],[470,246],[546,211],[534,246],[579,224],[615,255],[625,220],[691,246],[674,211],[731,236],[752,222],[848,296],[1035,365]],13)
+  poly(indigo,stock,[[0,0],[1200,0],...snow.reverse(),[0,388]])
+  for(let i=0;i<490;i++){
+    const x=between(360,927),d=(x-626)/205,y=127+Math.abs(x-626)*.55+between(4,131)
+    const w=between(.6,5.8),h=between(9,107),slant=d*between(.6,1.9)-.16
+    const shade=random()>.43 ? blue:stock
+    poly(indigo,shade,[[x,y],[x+w,y+h*.19],[x+slant*h*.62+w*.7,y+h*.61],[x+h*slant,y+h],[x+slant*h*.6-w,y+h*.65]])
+  }
+  for(let i=0;i<1000;i++){
+    const x=between(0,1200),y=between(310,482)
+    fleck(indigo,stock,x,y,between(6,85),between(.2,1.05))
+  }
+  indigo.restore()
+  for(let j=0;j<3;j++){
+    const path=rough([[0,333+j*52],[120,382+j*39],[236,368+j*36],[387,425+j*28],[577,457+j*10],[748,390+j*44],[800,411+j*28],[986,336+j*42],[1132,374+j*40],[1200,352+j*53]],15)
+    line(indigo,stock,10-j*2,path)
+    poly(indigo,blue,[...path,[1200,492+j*6],[0,492+j*6]])
+  }
+  for(let i=0;i<510;i++){
+    const x=between(-40,1180),y=between(459,684),w=between(12,158)
+    fleck(indigo,y>506?blue:stock,x,y,w,between(.24,1.3))
+  }
+  indigo.restore()
+  clip(ink)
+  function fir(x,y,h){
+    poly(ink,black,[[x-h*.012,y],[x,y-h],[x+h*.012,y]])
+    for(let k=0;k<19;k++){
+      const p=k/19,w=h*(.025+p*.13)*between(.65,1.14),top=y-h*(1-p*.84)
+      for(const s of [-1,1]){
+        const u=w*s*between(.6,1.2)
+        poly(ink,black,[[x,top],[x+u*.45,top+h*.075],[x+u,top+h*between(.085,.16)],[x+u*.56,top+h*.12],[x+u*.74,top+h*.14],[x,top+h*.10]])
+      }
+    }
+  }
+  for (const [x,y,w] of [[803,158,29],[858,128,22],[902,160,15],[928,113,12],[975,148,18]]){
+    poly(ink,black,[[x-w*.58,y-4],[x-w*.12,y-2],[x,y],[x+w*.2,y-5],[x+w*.55,y-6],[x+w*.26,y-3],[x,y+4],[x-w*.21,y-1]])
+  }
+  const shore=rough([[0,432],[120,441],[198,478],[264,505],[368,523],[395,551],[536,560]],6)
+  poly(ink,black,[...shore,[0,564]])
+  for(let i=0;i<shore.length;i+=2){const [x,y]=shore[i];fir(x,y+6,between(16,116)*Math.pow(1-x/560,.78))}
+  fir(109,485,179);fir(152,466,134)
+  const near=rough([[740,631],[923,600],[996,571],[1105,469],[1200,451]],7)
+  poly(ink,black,[...near,[1200,744],[410,744]])
+  for(let i=0;i<near.length;i+=2){const [x,y]=near[i];fir(x,y+9,between(12,103)*Math.pow((x-730)/470,.84))}
+  fir(1095,510,193);fir(1042,550,123)
+  for(let k=0;k<215;k++){
+    const x=between(20,1140),y=between(552,705)
+    fleck(ink,black,x,y,between(28,185),between(.3,1.65))
+  }
+  poly(ink,black,[[597,559],[640,564],[695,559],[682,572],[612,572]])
+  line(ink,black,2,[[643,565],[643,480]])
+  poly(ink,black,[[648,493],[680,554],[648,554]])
+  poly(ink,stock,[[637,493],[637,554],[607,554]])
+  line(ink,black,1.4,[[637,493],[637,554],[607,554],[637,493]])
+  ink.restore()
+  // Edge marks, a paper tooth and small runs of missing ink.
+  for (const x of [22,1178])for(const y of [40,690]){
+    line(red,black,.95,[[x-7,y],[x+7,y]]);line(red,black,.95,[[x,y-7],[x,y+7]])
+  }
+  red.fillStyle=black;red.font='600 13px "Microsoft YaHei",sans-serif';red.fillText('晴 岚     /     三 版',43,721)
+  red.font='12px Georgia';red.fillText('Nº  01',1119,721)
+  const plates=[red,indigo,ink]
+  plates.forEach((g,i)=>{g.fillStyle=[vermilion,blue,black][i];g.fillRect(567+23*i,708,18,12)})
+  const pixels=grain.createImageData(W*ratio,H*ratio), data=pixels.data
+  for(let p=0;p<data.length;p+=4){
+    const t=random()
+    data[p]=t<.5?42:255;data[p+1]=t<.5?30:246;data[p+2]=t<.5?21:219
+    data[p+3]=Math.abs(t-.5)*62
+  }
+  grain.putImageData(pixels,0,0)
+  for(let i=0;i<21000;i++)fleck(grain,'#f9edcc88',between(41,1158),between(40,690),between(.6,3.2),between(.25,.95))
+  return [red.canvas,indigo.canvas,ink.canvas,grain.canvas]
+}
+
+// Scroll, direct selection and keyboard activation share the same position.
+function stepPosition(progress,count,hold=.3){
+  const last=count-1
+  if(last<=0) return 0
+  const x=Math.max(0,Math.min(1,progress))*last
+  const i=Math.floor(x)
+  const t=Math.min(1,Math.max(0,(x-i-hold)/(1-2*hold)))
+  return i+t*t*(3-2*t)
+}
+const clamp=t=>Math.max(0,Math.min(1,t))
+const ease=t=>clamp(t)**2*(3-2*clamp(t))
+const mix=(a,b,t)=>a+(b-a)*t
+const layers=$('#layers'),pin=$('.pin'),article=$('.notes'),controls=$('.controls'),explain=$('.explain')
+const buttons=[...controls.querySelectorAll('button')]
+const notes=[...article.children].map(n=>n.textContent)
+const still=matchMedia('(prefers-reduced-motion:reduce)')
+const hero=$('.hero'),finish=$('.finish'),bar=$('header')
+const closing=[...finish.querySelectorAll('h2,p,.actions')]
+const captions=notes.map(note=>{const line=document.createElement('span');line.textContent=note;return line})
+explain.replaceChildren(...captions)
+let art=[],live=false,travel=0,start=0,last=0,active=-1,home,mid,end,stageHeight=0
+let frame=0,previousTime=0,position=0,velocity=0
+function showStatic(){
+  if(article.querySelector('canvas'))return
+  Array.from(article.children).forEach((li,i)=>{
+    const c=document.createElement('canvas')
+    c.width=W;c.height=H;c.setAttribute('aria-hidden','true')
+    const ctx=c.getContext('2d')
+    for(const layer of [...art.slice(0,i+1),art[3]])ctx.drawImage(layer,0,0,W,H)
+    li.append(c)
+  })
+}
+function measure(el){
+  const b=el.getBoundingClientRect()
+  return {x:b.left,y:b.top,w:b.width}
+}
+function layout(){
+  if(!art.length)return
+  cancelAnimationFrame(frame)
+  frame=0
+  previousTime=velocity=0
+  for(const el of [hero,controls,explain,...closing]){
+    el.style.removeProperty('visibility')
+    el.style.removeProperty('opacity')
+    el.style.removeProperty('transform')
+  }
+  const width=document.documentElement.clientWidth
+  live=!still.matches && width>=316 && innerHeight>=560 && innerHeight/width<3.2
+  document.documentElement.classList.toggle('live',live)
+  article.hidden=live
+  controls.hidden=explain.hidden=!live
+  document.body.classList.toggle('static',!live)
+  // Measure in the resting pose before enabling animation.
+  if(live && (pin.scrollHeight>pin.clientHeight+1 || pin.scrollWidth>width ||
+      finish.scrollHeight>finish.clientHeight+2 ||
+      $('.heroMark').getBoundingClientRect().top>innerHeight*.82)){
+    live=false
+    document.documentElement.classList.remove('live')
+    article.hidden=false
+    controls.hidden=explain.hidden=true
+    document.body.classList.add('static')
+  }
+  if(!live){
+    paper.style.transform=''
+    paper.style.clipPath=''
+    showStatic()
+    for(const layer of art){layer.style.opacity='1';layer.style.transform=''}
+    paper.setAttribute('aria-label','套印版画《晴岚》，朱红天空下的雪山、松林和小舟')
+    active=-1
+    render(scrollY)
+    return
+  }
+  const heroEdge=$('.heroMark').getBoundingClientRect().top
+  const w=Math.min(2.35*innerHeight,Math.max(width*1.14,Math.min(width*2.15,(innerHeight-heroEdge)*3.65)))
+  home={x:(width-w)/2+Math.max(0,w*.30-width*.48),y:heroEdge-w*.034,w}
+  const track=layers.getBoundingClientRect()
+  stageHeight=pin.getBoundingClientRect().height
+  start=track.top+scrollY
+  travel=track.height-stageHeight
+  last=document.documentElement.scrollHeight-innerHeight
+  mid=measure($('.pin .slot'))
+  end=measure($('.finish .slot'))
+  position=Math.max(0,Math.min(last,scrollY))
+  render(position)
+}
+function place(el,alpha,y){
+  const visible=alpha>.001
+  el.style.visibility=visible?'visible':'hidden'
+  el.style.opacity=alpha
+  if(visible)el.style.transform='translate3d(0,'+y+'px,0)'
+}
+function render(s){
+  bar.classList.toggle('small',s>(bar.classList.contains('small')?4:18))
+  if(!live)return
+  const approach=clamp(s/start)
+  const departure=clamp((s-start-travel)/Math.max(1,last-start-travel))
+  const entering=ease(approach),leaving=ease(departure)
+  const pose=k=>mix(mix(home[k],mid[k],entering),end[k],leaving)
+  const width=pose('w'),top=pose('y')
+  paper.style.transform='translate3d('+pose('x')+'px,'+top+'px,0) scale('+width/W+')'
+  paper.style.clipPath=approach>=.36?'none':'inset('+(5.6*(1-ease(approach/.36)))+'% 0 0 0)'
+
+  // Choreograph text around the actual paper edge, including in reverse.
+  place(hero,1-ease((approach-.09)/.54),-s*.78)
+  const edge=top+width*H/W
+  const revealTools=ease((approach-.61)/.39)
+  const retireTools=ease(departure/.30)
+  const offset=edge-(mid.y+mid.w*H/W)+(1-revealTools)*32+retireTools*15
+  place(controls,revealTools*(1-retireTools),offset)
+  place(explain,ease((approach-.66)/.34)*(1-retireTools),offset+(1-revealTools)*8)
+  closing.forEach((el,i)=>{
+    const amount=ease((departure-.24-.065*i)/.59)
+    place(el,amount,edge-(end.y+end.w*H/W)+(1-amount)*stageHeight*.09)
+  })
+
+  // Broader sweeps suit the three overlapping plates. Stops are still exact.
+  const index=stepPosition((s-start)/travel,buttons.length,.17)
+  const staged=2*(1-ease((approach-.10)/.76))+index
+  for(const i of [1,2]){
+    const reveal=clamp(staged+1-i)
+    art[i].style.opacity=reveal
+    art[i].style.transform='translate3d(0,'+((1-reveal)*-1.5)+'%,0)'
+  }
+  const picked=Math.round(index)
+  if(active!==picked){
+    active=picked
+    controls.style.setProperty('--item',picked)
+    buttons.forEach((b,i)=>{
+      b.setAttribute('aria-pressed',String(i===picked))
+      captions[i].setAttribute('aria-hidden',String(i!==picked))
+    })
+  }
+  const label=staged>1.5?'套印版画《晴岚》，朱红天空下的雪山、松林和小舟':staged>.5?'第二版，蓝色山峰和水面':'第一版，朱砂色天空与留白的日轮'
+  if(paper.getAttribute('aria-label')!==label)paper.setAttribute('aria-label',label)
+}
+
+// Exact critically damped response for each interval. Native input remains untouched.
+function follow(target,dt){
+  const rate=19
+  const diff=position-target
+  const impulse=velocity+rate*diff
+  const decay=Math.exp(-rate*dt)
+  position=target+(diff+impulse*dt)*decay
+  velocity=(velocity-rate*impulse*dt)*decay
+  const rest=Math.abs(position-target)<.075 && Math.abs(velocity)<1.25
+  if(rest){position=target;velocity=0}
+  return rest
+}
+function animate(now){
+  frame=0
+  if(document.hidden)return
+  if(!live){render(scrollY);return}
+  const target=Math.max(0,Math.min(last,scrollY))
+  const dt=previousTime?Math.min(.05,Math.max(0,now-previousTime)/1000):1/120
+  previousTime=now
+  const settled=follow(target,dt)
+  render(position)
+  if(settled)previousTime=0
+  else frame=requestAnimationFrame(animate)
+}
+function requestMotion(){
+  if(!frame && !document.hidden)frame=requestAnimationFrame(animate)
+}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>{
+  if(live)scrollTo({top:start+travel*i/(buttons.length-1),behavior:'smooth'})
+}))
+function viewPrint(){
+  const dialog=$('dialog')
+  if($('#print').hasAttribute('src')){dialog.showModal();return}
+  const button=$('#view')
+  button.disabled=true
+  const output=document.createElement('canvas')
+  output.width=W*ratio;output.height=H*ratio
+  const g=output.getContext('2d')
+  art.forEach(layer=>g.drawImage(layer,0,0))
+  output.toBlob(blob=>{
+    const url=blob?URL.createObjectURL(blob):output.toDataURL('image/png')
+    $('#save').href=url
+    $('#print').src=url
+    button.disabled=false
+    dialog.showModal()
+  },'image/png')
+}
+try{
+  art=draw()
+  paper.hidden=false
+  $('#view').hidden=false
+  $('#view').addEventListener('click',viewPrint)
+  layout()
+  document.fonts.ready.then(layout)
+  addEventListener('pageshow',layout)
+  addEventListener('resize',layout)
+  still.addEventListener('change',layout)
+  addEventListener('scroll',requestMotion,{passive:true})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()})
+}catch(error){
+  document.documentElement.classList.remove('live')
+  document.body.classList.add('static')
+  article.hidden=false
+  controls.hidden=explain.hidden=paper.hidden=$('#view').hidden=true
+  console.error(error)
+}
+</script>
+</body></html>
